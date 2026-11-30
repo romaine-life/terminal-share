@@ -14,7 +14,7 @@ Founding work package: [TSH-1](https://openproject.home.romaine.life/wp/TSH-1).
 ## What's here
 
 | Path | What it is |
-|---|---|
+| --- | --- |
 | `cmd/terminal-share/` | The server; `--self-test` checks a built image, `--memory` runs without Azure |
 | `internal/server/` | The routes, the snapshot's validation, the request log |
 | `internal/auth/` | The machine-token check against auth.romaine.life's keys |
@@ -72,7 +72,7 @@ Every error is `{"error": "<one sentence>"}`.
 - The page fetches the snapshot, creates a rioterm `Terminal` of its `cols` x `rows`,
   writes the `vt` stream into it with the cursor hidden, and draws it with rioterm's
   `CanvasRenderer` in the snapshot's colors and font, sized to the page's width. It shows
-  the title and "shared <time ago>, expires <date>" above it, and says so in words while
+  the title and `shared <time ago>, expires <date>` above it, and says so in words while
   loading, for an expired or unknown share, and when the network fails.
 - Each request is one line on stdout in the estate's log line
   ([logline](https://forgejo.romaine.life/romaine-life/logline), AHT-204): `request` with
