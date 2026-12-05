@@ -3,11 +3,11 @@ module github.com/romaine-life/terminal-share
 go 1.26.1
 
 require (
+	forgejo.romaine.life/ordos/logline v0.1.9
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.23.3
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
 	github.com/Azure/azure-sdk-for-go/sdk/storage/azblob v1.8.3
 	github.com/golang-jwt/jwt/v5 v5.3.1
-	github.com/romaine-life/logline v0.1.6
 )
 
 require (

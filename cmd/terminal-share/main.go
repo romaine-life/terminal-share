@@ -23,8 +23,8 @@ import (
 	"syscall"
 	"time"
 
+	"forgejo.romaine.life/ordos/logline"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	"github.com/romaine-life/logline"
 
 	"github.com/romaine-life/terminal-share/internal/auth"
 	"github.com/romaine-life/terminal-share/internal/server"
@@ -51,7 +51,7 @@ func main() {
 	}
 }
 
-// stdout is the service's log: the estate's one log line (romaine-life/logline, AHT-204), which
+// stdout is the service's log: the estate's one log line (ordos/logline, AHT-204), which
 // the cluster ships.
 var stdout = logline.New(os.Stdout)
 
