@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"forgejo.romaine.life/ordos/logline"
+	"forgejo.romaine.life/ix/logline"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 
 	"github.com/romaine-life/terminal-share/internal/auth"

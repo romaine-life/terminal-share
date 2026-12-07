@@ -13,7 +13,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"forgejo.romaine.life/ordos/logline"
+	"forgejo.romaine.life/ix/logline"
 
 	"github.com/romaine-life/terminal-share/internal/auth"
 	"github.com/romaine-life/terminal-share/internal/store"

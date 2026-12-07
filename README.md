@@ -75,7 +75,7 @@ Every error is `{"error": "<one sentence>"}`.
   the title and `shared <time ago>, expires <date>` above it, and says so in words while
   loading, for an expired or unknown share, and when the network fails.
 - Each request is one line on stdout in the estate's log line
-  ([logline](https://forgejo.romaine.life/ordos/logline), AHT-204): `request` with
+  ([logline](https://forgejo.romaine.life/ix/logline), AHT-204): `request` with
   `method`, `path` (a share's id cut to its first six characters), `status`, `ms`, the
   `device` for a share and, when it failed, the `error` (masked); a server failure is an
   `error` line. Tokens and snapshot content are never logged; a passing health check isn't.
