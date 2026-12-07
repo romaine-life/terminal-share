@@ -3,6 +3,7 @@
 .claude
 **/node_modules
 web/static/vendor
+target
 tofu
 k8s
 *.exe

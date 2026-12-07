@@ -15,12 +15,12 @@ Founding work package: [TSH-1](https://openproject.home.romaine.life/wp/TSH-1).
 
 | Path | What it is |
 | --- | --- |
-| `cmd/terminal-share/` | The server; `--self-test` checks a built image, `--memory` runs without Azure |
-| `internal/server/` | The routes, the snapshot's validation, the request log |
-| `internal/auth/` | The machine-token check against auth.romaine.life's keys |
-| `internal/store/` | `Store`: Azure Blob in production, in memory for tests |
-| `internal/testissuer/` | A stand-in auth.romaine.life (signing keys and a JWKS) for the tests and self-test |
-| `web/` | The page (`static/`), embedded in the binary; its engine, the npm package `rioterm`, pinned by `package-lock.json` and copied into `static/vendor/` by `build.mjs` |
+| `src/main.rs` | The server; `--self-test` checks a built image, `--memory` runs without Azure |
+| `src/server.rs`, `src/snapshot.rs` | The routes, the snapshot's validation, the request log |
+| `src/auth.rs` | The machine-token check against auth.romaine.life's keys (RS256 on the `rsa` crate) |
+| `src/store.rs`, `src/azure.rs` | `Store`: Azure Blob over its REST API in production, signed in with the pod's workload identity; in memory for tests |
+| `src/testissuer.rs` | A stand-in auth.romaine.life (signing keys and a JWKS) for the tests and self-test |
+| `web/` | The page (`static/`), built into the binary by `build.rs`; its engine, the npm package `rioterm`, pinned by `package-lock.json` and copied into `static/vendor/` by `build.mjs` |
 | `web/static/fonts/` | CaskaydiaMono Nerd Font (Regular, Bold) from the Nerd Fonts v3.5.1 release, as WOFF2; SIL Open Font License, `LICENSE.txt` |
 | `k8s/` | The Helm chart Argo CD runs |
 | `tofu/` | The storage account, its container and lifecycle rule, and the pod's Azure identity |
@@ -49,7 +49,7 @@ Founding work package: [TSH-1](https://openproject.home.romaine.life/wp/TSH-1).
   The keys are fetched when a token names a key id the service doesn't hold, never on a
   timer.
 - 201: `{"id": "<26 characters>", "url": "https://share.romaine.life/s/<id>", "expires_at": "<RFC 3339>"}`.
-  The id is 128 bits from `crypto/rand`, lowercase base32 without padding; a share expires
+  The id is 128 bits from the system's random source, lowercase base32 without padding; a share expires
   30 days after it is created.
 
 `GET /api/snapshots/<id>` answers with the stored body plus `id`, `created_at`,
@@ -66,7 +66,9 @@ Every error is `{"error": "<one sentence>"}`.
   auth.romaine.life enrollment, and posts the snapshot.
 - The service keeps each snapshot as the blob `<id>.json` in the `snapshots` container,
   signing in with its workload identity (`terminal-share-identity`, federated to the
-  `terminal-share` ServiceAccount). The container's lifecycle rule deletes blobs 30 days
+  `terminal-share` ServiceAccount: the token the webhook projects into the pod, exchanged at
+  Entra for a storage token) through blob storage's REST API, one Put Blob
+  (`If-None-Match: *`) per share and one Get Blob per read. The container's lifecycle rule deletes blobs 30 days
   after creation; the service refuses an expired share itself, whether or not the blob is
   gone yet. There is no other state.
 - The page fetches the snapshot, creates a rioterm `Terminal` of its `cols` x `rows`,
@@ -85,21 +87,21 @@ Every error is `{"error": "<one sentence>"}`.
 ```sh
 npm --prefix web ci
 npm --prefix web run build      # the engine into web/static/vendor/
-go test -p 4 ./...
+cargo test -j 4
 npm --prefix web test           # the page's logic, and rioterm drawing a snapshot headless
-go run ./cmd/terminal-share --memory
+cargo run -- --memory
 ```
 
 With `--memory` it listens on `:8080` (`PORT`) and keeps snapshots in memory. A real
 machine token from `romaine-auth token --out <file>` (its `token` field) posts to it.
-`go run ./cmd/terminal-share --self-test` runs the image's check against the local build.
+`cargo run -- --self-test` runs the image's check against the local build.
 In the cluster it reads `STORAGE_ACCOUNT_URL`, `STORAGE_CONTAINER` and `PUBLIC_URL`.
 
 ## How it ships
 
-CI comes from the pipeline-templates suites `go`, `web-app` (with `web-image`),
+CI comes from the pipeline-templates suites `rust`, `web-app` (with `web-image`),
 `cluster-service` and `tofu`, selected by this repository's entry in pipeline-templates'
-`fleet.json`. A pull request runs the Go and npm tests, renders and checks `k8s/`, plans
+`fleet.json`. A pull request runs the Rust and npm tests, renders and checks `k8s/`, plans
 `tofu/`, and builds the image and runs its `--self-test`. A merge applies `tofu/`,
 publishes `romainecr.azurecr.io/terminal-share`, and opens a pin PR that rewrites the
 image in `k8s/values.yaml` to the new tag and digest. Argo CD runs `k8s/` from its

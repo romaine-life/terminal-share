@@ -1,7 +1,7 @@
-# What npm, the page build and go build leave in the checkout.
+# What npm, the page build and cargo leave in the checkout.
 node_modules/
 web/static/vendor/
-/terminal-share
+/target/
 *.exe
 # OpenTofu's working files.
 tofu/.terraform/
